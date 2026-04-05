@@ -214,10 +214,21 @@ At the end of the build you will have:
 
 1. **A running Go/Gin server** with `/api/ping` protected by the middleware.
 2. **A toggle** (env var `RATE_LIMIT_ENABLED=true|false`) to turn the limiter on or off at startup — enabling a clean A/B comparison.
-3. **A frontend dashboard** (`web/index.html`) that:
-   - Fires requests at the backend in a burst
-   - Plots **successful (200)** vs **blocked (429)** responses in real time
-   - Shows two side-by-side charts: *Before* (limiter off) and *After* (limiter on)
+3. **A visual frontend dashboard** (`web/index.html`) — this is a first-class deliverable, not an afterthought. It must let any reviewer *see* the rate limiter working without reading a single line of Go. It includes:
+   - **Traffic generator controls** — pick requests/second, total requests, concurrency, and target endpoint; fire a burst on demand.
+   - **Live request stream** — each request is plotted the instant its response arrives, colour-coded 200 (green) vs 429 (red).
+   - **A/B comparison view** — two side-by-side panels: *Before* (limiter off) and *After* (limiter on), so the improvement is visually undeniable.
+   - **Real-time stats panel** showing the metrics that *improved* because of the limiter:
+     - Total requests sent / succeeded / blocked
+     - Success rate % and block rate %
+     - Requests per second (actual throughput)
+     - p50 / p95 / p99 response latency
+     - Peak concurrent in-flight requests
+     - Estimated backend CPU saved (blocked requests × avg handler cost)
+     - Effective rate vs configured rate (e.g. `98 rpm / 100 rpm`)
+   - **Time-series charts** (Chart.js) for: response codes over time, latency over time, and token-bucket fill level over time.
+   - **Export button** — download the current session's stats as JSON/CSV for sharing in PRs or demos.
+   - **Zero build step** — plain HTML + vanilla JS + Chart.js via CDN, served directly by the Gin server so `go run ./cmd/server` is the only command needed to see the dashboard.
 4. **Automated tests**
    - Unit tests for the token bucket algorithm
    - Concurrency tests (1000 goroutines) to prove thread safety
