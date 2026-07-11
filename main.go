@@ -4,11 +4,13 @@ import (
 	"context"
 	"load-balancer/config"
 	"load-balancer/internal/backend"
+	healthcheck "load-balancer/internal/healthCheck"
 	"load-balancer/internal/limiter"
 	logger "load-balancer/internal/logger"
 	"load-balancer/internal/metrics"
 	"load-balancer/internal/pool"
 	"load-balancer/internal/strategy"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -68,6 +70,38 @@ func main() {
 	}
 
 	logger.Logger.Info("load balancing strategy initialized", zap.String("strategy", cfg.Strategy))
+
+	go healthcheck.Start(ctx, sp, 5*time.Second)
+
+	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		start := time.Now()
+
+		ip, _, err := net.SplitHostPort(r.RemoteAddr)
+		if err != nil {
+			ip = r.RemoteAddr
+		}
+
+		if !IpRateLimiter.Allow(ip) {
+			metrics.RateLimitedTotal.Inc()
+			http.Error(w, "Too many requests", http.StatusTooManyRequests)
+			return
+		}
+
+		b := lbStrategy.Next()
+		if b == nil {
+			metrics.RequestTotal.WithLabelValues("none", r.Method, "503").Inc()
+			http.Error(w, "no backend available", http.StatusServiceUnavailable)
+			return
+		}
+
+		rec := newStatusRecorder(w)
+		b.Serve(w, r)
+
+		duration := time.Since(start).Seconds()
+
+		metrics.RequestTotal.WithLabelValues(b.Url.String(), r.Method, http.StatusText(rec.status)).Inc()
+		metrics.RequestDuration.WithLabelValues(b.Url.String()).Observe(duration)
+	})
 
 	server := &http.Server{
 		Addr: cfg.Port,
