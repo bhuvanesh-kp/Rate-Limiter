@@ -16,7 +16,7 @@ type Config struct {
 	Strategy string   `yaml:"lb-stratergy"`
 }
 
-func loadConfigurations(path string) (*Config, error) {
+func LoadConfigurations(path string) (*Config, error) {
 	var cfg Config
 	data, err := os.ReadFile(path)
 
