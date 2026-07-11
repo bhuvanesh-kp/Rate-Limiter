@@ -2,7 +2,7 @@ package backend
 
 import (
 	"context"
-	logger "load-balancer/internal/Logger"
+	logger "load-balancer/internal/logger"
 	"load-balancer/internal/metrics"
 	"net/http"
 	"net/http/httputil"

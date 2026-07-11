@@ -3,10 +3,13 @@ package main
 import (
 	"context"
 	"load-balancer/config"
+	"load-balancer/internal/backend"
 	"load-balancer/internal/limiter"
 	logger "load-balancer/internal/logger"
 	"load-balancer/internal/metrics"
+	"load-balancer/internal/pool"
 	"net/http"
+	"net/url"
 	"os"
 	"os/signal"
 	"syscall"
@@ -43,6 +46,17 @@ func main() {
 	logger.Logger.Info("config loaded", zap.Strings("backends", cfg.Backend), zap.String("strategy", cfg.Strategy), zap.String("port", cfg.Port))
 
 	IpRateLimiter := limiter.NewIpRateLimiter(20, 10)
+
+	sp := &pool.ServerPool{}
+	for _, rawUrl := range cfg.Backend {
+		parsedUrl, err := url.Parse(rawUrl)
+		if err != nil {
+			logger.Logger.Fatal("invalid backend Urls", zap.String("url", rawUrl), zap.Error(err))
+		}
+
+		sp.Backends = append(sp.Backends, backend.NewBackend(parsedUrl))
+		logger.Logger.Info("backend registered", zap.String("backend", parsedUrl.String()))
+	}
 
 	server := &http.Server{
 		Addr: cfg.Port,

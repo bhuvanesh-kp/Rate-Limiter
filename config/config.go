@@ -40,7 +40,7 @@ func LoadConfigurations(path string) (*Config, error) {
 	}
 
 	if strings.Trim(cfg.Strategy, " ") == "" {
-		cfg.Strategy = strategy.RoundRobin
+		cfg.Strategy = strategy.RoundRobinType
 	}
 
 	return &cfg, nil

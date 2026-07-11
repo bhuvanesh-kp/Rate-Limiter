@@ -1,4 +1,4 @@
-package loggerger
+package logger
 
 import "go.uber.org/zap"
 
@@ -15,7 +15,7 @@ func InitLogger(env string) {
 	}
 
 	if err != nil {
-		panic("Loggerger not initialzed with error: " + err.Error())
+		panic("Logger not initialzed with error: " + err.Error())
 	}
 }
 

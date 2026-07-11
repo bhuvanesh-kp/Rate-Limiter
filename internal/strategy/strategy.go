@@ -1,3 +1,9 @@
 package strategy
 
-const RoundRobin string = "round-robin"
+import "load-balancer/internal/backend"
+
+const RoundRobinType string = "round-robin"
+
+type Strategy interface {
+	Next() *backend.Backend
+}
