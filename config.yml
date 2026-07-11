@@ -1,0 +1,4 @@
+lb-port: ":3456"
+backend:
+  - "http://localhost:4001"
+lb-stratergy: "round-robin"
