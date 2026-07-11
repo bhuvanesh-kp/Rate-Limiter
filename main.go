@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"load-balancer/config"
+	"load-balancer/internal/limiter"
 	logger "load-balancer/internal/logger"
 	"load-balancer/internal/metrics"
 	"net/http"
@@ -40,6 +41,8 @@ func main() {
 	}
 
 	logger.Logger.Info("config loaded", zap.Strings("backends", cfg.Backend), zap.String("strategy", cfg.Strategy), zap.String("port", cfg.Port))
+
+	IpRateLimiter := limiter.NewIpRateLimiter(20, 10)
 
 	server := &http.Server{
 		Addr: cfg.Port,
