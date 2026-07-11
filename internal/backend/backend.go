@@ -16,7 +16,7 @@ import (
 type Backend struct {
 	Url               *url.URL
 	IsAlive           bool
-	mux               *sync.RWMutex
+	mux               sync.RWMutex
 	activeConnections int
 	proxy             *httputil.ReverseProxy
 }
@@ -79,18 +79,25 @@ func (b *Backend) HealthCheck(ctx context.Context) {
 	)
 
 	if err != nil {
-		logger.Logger.Debug("Health check request creation failed", zap.String("backend", b.Url.String()), zap.Error(err))
+		logger.Logger.Debug(
+			"health check request creation failed",
+			zap.String("backend", b.Url.String()),
+			zap.Error(err),
+		)
 		b.SetConnectionAlive(false)
 		return
 	}
 
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
-		logger.Logger.Warn("Health check failed", zap.String("backend", b.Url.String()), zap.Error(err))
+		logger.Logger.Warn(
+			"health check failed",
+			zap.String("backend", b.Url.String()),
+			zap.Error(err),
+		)
 		b.SetConnectionAlive(false)
 		return
 	}
-
 	defer resp.Body.Close()
 
 	b.SetConnectionAlive(true)

@@ -94,7 +94,7 @@ func main() {
 			return
 		}
 
-		rec := newStatusRecorder(w)
+		rec := NewStatusRecorder(w)
 		b.Serve(w, r)
 
 		duration := time.Since(start).Seconds()
@@ -112,7 +112,7 @@ func main() {
 
 	go func() {
 		sig := <-shutDownCh
-		logger.Logger.Info("Shutdown signal received ", zap.String("signal", sig.String()))
+		logger.Logger.Info("Shutdown signal received", zap.String("signal", sig.String()))
 
 		cancel()
 
@@ -126,8 +126,25 @@ func main() {
 		logger.Logger.Info("graceful shutdown completed")
 	}()
 
-	logger.Logger.Info("load balancer listening in ", zap.String("port", cfg.Port))
+	logger.Logger.Info("load balancer listening", zap.String("port", cfg.Port))
 	if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 		logger.Logger.Fatal("http server error", zap.Error(err))
 	}
+}
+
+type StatusRecorder struct {
+	http.ResponseWriter
+	status int
+}
+
+func NewStatusRecorder(w http.ResponseWriter) *StatusRecorder {
+	return &StatusRecorder{
+		ResponseWriter: w,
+		status:         http.StatusOK,
+	}
+}
+
+func (r *StatusRecorder) WriteHeader(code int) {
+	r.status = code
+	r.ResponseWriter.WriteHeader(code)
 }
