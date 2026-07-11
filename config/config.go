@@ -7,7 +7,7 @@ import (
 	"os"
 	"strings"
 
-	"gopkg.in/yaml.v3"
+	yml "gopkg.in/yaml.v3"
 )
 
 type Config struct {
@@ -25,7 +25,7 @@ func loadConfigurations(path string) (*Config, error) {
 		return nil, err
 	}
 
-	err = yaml.Unmarshal(data, &cfg)
+	err = yml.Unmarshal(data, &cfg)
 	if err != nil {
 		log.Printf("Failed to read from config data: %v", err)
 		return nil, err
