@@ -2,7 +2,7 @@ package config
 
 import (
 	"errors"
-	customloadbalancer "load-balancer/internal"
+	"load-balancer/internal/strategy"
 	"log"
 	"os"
 	"strings"
@@ -40,7 +40,7 @@ func LoadConfigurations(path string) (*Config, error) {
 	}
 
 	if strings.Trim(cfg.Strategy, " ") == "" {
-		cfg.Strategy = customloadbalancer.RoundRobin
+		cfg.Strategy = strategy.RoundRobin
 	}
 
 	return &cfg, nil
