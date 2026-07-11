@@ -8,6 +8,7 @@ import (
 	logger "load-balancer/internal/logger"
 	"load-balancer/internal/metrics"
 	"load-balancer/internal/pool"
+	"load-balancer/internal/strategy"
 	"net/http"
 	"net/url"
 	"os"
@@ -57,6 +58,16 @@ func main() {
 		sp.Backends = append(sp.Backends, backend.NewBackend(parsedUrl))
 		logger.Logger.Info("backend registered", zap.String("backend", parsedUrl.String()))
 	}
+
+	var lbStrategy strategy.Strategy
+	switch cfg.Strategy {
+	case strategy.RoundRobinType:
+		lbStrategy = strategy.NewRoundRobin(sp)
+	default:
+		logger.Logger.Fatal("unsupported strategy", zap.String("strategy", cfg.Strategy))
+	}
+
+	logger.Logger.Info("load balancing strategy initialized", zap.String("strategy", cfg.Strategy))
 
 	server := &http.Server{
 		Addr: cfg.Port,
